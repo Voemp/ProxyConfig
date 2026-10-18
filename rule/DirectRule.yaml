@@ -26,6 +26,8 @@ payload:
   - PROCESS-NAME,AclosGameProxy.exe
   # Deadlock
   - PROCESS-NAME,deadlock.exe
+  # Minecraft Dungeons 2
+  - PROCESS-NAME,Dungeons-WinGDK-Shipping.exe
   # PUBG
   - PROCESS-NAME,TslGame.exe
   # 致命公司
