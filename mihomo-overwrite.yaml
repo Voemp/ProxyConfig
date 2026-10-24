@@ -204,6 +204,7 @@ SelectALL: &SelectALL
     - 狮城
     - 其他
     - 自建
+    - CF优选
     - DIRECT
     - REJECT
   include-all: true
@@ -220,9 +221,9 @@ SelectMedia: &SelectMedia
   type: select
   proxies:
     - 节流
+    - CF优选
     - 手动选择
     - DIRECT
-    - REJECT
 
 SelectDirect: &SelectDirect
   type: select
@@ -237,6 +238,7 @@ SelectDirect: &SelectDirect
     - 狮城
     - 其他
     - 自建
+    - CF优选
     - REJECT
 
 SelectProxy: &SelectProxy
@@ -251,6 +253,7 @@ SelectProxy: &SelectProxy
     - 狮城
     - 其他
     - 自建
+    - CF优选
     - DIRECT
     - REJECT
 
@@ -370,14 +373,18 @@ proxy-groups:
     <<: *UrlTest
     filter: "自建|流媒体|0.1x"
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/mini/x0.1.png
-  - name: 自建
-    <<: *UrlTest
-    filter: "自建"
-    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png
   - name: AI专线
     <<: *Fallback
     filter: "(?=.*AI)(?=.*美国).*"
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/US.png
+  - name: 自建
+    <<: *UrlTest
+    filter: "自建"
+    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png
+  - name: CF优选
+    <<: *UrlTest
+    filter: "CF"
+    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cloudflare.png
 
 # 规则 Provider
 rule-anchor:
