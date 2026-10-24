@@ -383,7 +383,7 @@ proxy-groups:
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png
   - name: CF优选
     <<: *UrlTest
-    filter: "CF"
+    filter: "CF|EDT2"
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cloudflare.png
 
 # 规则 Provider
