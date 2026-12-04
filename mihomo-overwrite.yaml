@@ -477,7 +477,7 @@ rules:
   - RULE-SET,DirectRule,DIRECT
   - RULE-SET,EmbyRule,Emby
   # 云服务
-  - RULE-SET,CloudFlare,手动选择
+  - RULE-SET,Cloudflare,手动选择
   # 国内 AI
   - DOMAIN-SUFFIX,doubao.com,直连
   - DOMAIN-SUFFIX,deepseek.com,直连
