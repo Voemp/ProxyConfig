@@ -264,9 +264,7 @@ SelectAI: &SelectAI
     - 自建
     - 狮城
     - 美国
-  interval: 300
-  tolerance: 50
-  url: "https://www.gstatic.com/generate_204"
+  include-all: true
 
 UrlTest: &UrlTest
   type: url-test
@@ -442,6 +440,9 @@ rule-providers:
   China:
     <<: *ClassicalYaml
     url: https://testingcf.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/China/China_Classical_No_Resolve.yaml
+  Cloudflare:
+    <<: *ClassicalYaml
+    url: https://testingcf.jsdelivr.net/gh/Valiumlove/MultiClientProxyCore@main/rules/Mihomo/Cloudflare.yaml
   DirectRule:
     <<: *ClassicalYaml
     url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/DirectRule.yaml
@@ -458,24 +459,26 @@ rule-providers:
 
 # Rules
 rules:
-  # 1. 广告
+  # 广告
   - GEOSITE,category-ads-all,REJECT
-  # 2. 进程
+  # 进程
   - PROCESS-NAME,NeteaseMusic,直连
   - PROCESS-NAME,prl_naptd,手动选择
   - PROCESS-NAME,prl_disp_service,手动选择
   - PROCESS-NAME,com.parallels.naptd,手动选择
-  # 3. 私有 / 局域网
+  # 私有 / 局域网
   - GEOSITE,private,直连
   - GEOIP,private,直连,no-resolve
   - RULE-SET,Lan,直连,no-resolve
-  # 4. 自定义分流
+  # 自定义分流
   - DOMAIN-SUFFIX,codelife.cc,直连
   - DOMAIN-SUFFIX,imacso.com,直连
   - DOMAIN-SUFFIX,linux.do,手动选择
   - RULE-SET,DirectRule,DIRECT
   - RULE-SET,EmbyRule,Emby
-  # 5. 国内 AI
+  # 云服务
+  - RULE-SET,CloudFlare,手动选择
+  # 国内 AI
   - DOMAIN-SUFFIX,doubao.com,直连
   - DOMAIN-SUFFIX,deepseek.com,直连
   - DOMAIN-SUFFIX,muyuan.do,直连
@@ -483,17 +486,17 @@ rules:
   - DOMAIN-SUFFIX,icoe.pp.ua,香港
   - DOMAIN-SUFFIX,ai.hybgzs.com,直连
   - DOMAIN-SUFFIX,cdk.hybgzs.com,直连
-  # 6. 国外 AI
+  # 国外 AI
   - RULE-SET,OpenAI,OpenAI
   - RULE-SET,Claude,Claude
   - RULE-SET,Gemini,Gemini
   - DOMAIN-SUFFIX,grok.com,手动选择
   - DOMAIN-SUFFIX,x.ai,手动选择
-  # 7. Apple
+  # Apple
   - DOMAIN-SUFFIX,apple.com.cn,直连
   - DOMAIN-SUFFIX,icloud.com.cn,直连
   - RULE-SET,Apple,自动选择
-  # 8. 国外服务
+  # 国外服务
   - RULE-SET,Google,Google
   - DOMAIN-SUFFIX,googleapis.com,Google
   - DOMAIN-SUFFIX,gstatic.com,Google
@@ -501,18 +504,18 @@ rules:
   - RULE-SET,Github,Github
   - RULE-SET,Steam,Steam
   - RULE-SET,Emby,Emby
-  # 9. 国际媒体
+  # 国际媒体
   - DOMAIN-SUFFIX,ytimg.com,国际媒体
   - DOMAIN-SUFFIX,googlevideo.com,国际媒体
   - RULE-SET,GlobalMedia,国际媒体
-  # 10. Microsoft
+  # Microsoft
   - DOMAIN-SUFFIX,windows.net,Microsoft
   - RULE-SET,Microsoft,Microsoft
-  # 11. 国内规则集
+  # 国内规则集
   - RULE-SET,cn_domain,直连
   - RULE-SET,China,直连,no-resolve
-  # 12. GEO 兜底
+  # GEO 兜底
   - GEOSITE,geolocation-!cn,手动选择
   - GEOIP,CN,直连
-  # 13. 最终兜底
+  # 最终兜底
   - MATCH,漏网之鱼
