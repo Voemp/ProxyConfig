@@ -8,8 +8,6 @@ payload:
   - DOMAIN-SUFFIX,clngaa.com
   # 闪链
   - DOMAIN-SUFFIX,wpurl.cc
-  # Cloudflare
-  - DOMAIN-SUFFIX,cloudflare.com
   # Neon
   - DOMAIN-SUFFIX,aws.neon.tech
   # Voemp
