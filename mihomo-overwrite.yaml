@@ -1,7 +1,7 @@
 # ============================================================
 # @ConfigName        Voemp 自用 Mihomo 覆写
 # @Author            @Voemp
-# @UpdateTime        2026/09/22
+# @UpdateTime        2026/12/11
 # ============================================================
 
 # 通用配置
@@ -311,9 +311,9 @@ proxy-groups:
   - name: Steam
     <<: *SelectProxy
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Steam.png
-  - name: Github
-    <<: *SelectProxy
-    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/GitHub.png
+  - name: Cloudflare
+    <<: *SelectDirect
+    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cloudflare.png
   - name: Microsoft
     <<: *SelectDirect
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Microsoft.png
@@ -477,7 +477,7 @@ rules:
   - RULE-SET,DirectRule,DIRECT
   - RULE-SET,EmbyRule,Emby
   # 云服务
-  - RULE-SET,Cloudflare,手动选择
+  - RULE-SET,Cloudflare,Cloudflare
   # 国内 AI
   - DOMAIN-SUFFIX,doubao.com,直连
   - DOMAIN-SUFFIX,deepseek.com,直连
@@ -501,7 +501,7 @@ rules:
   - DOMAIN-SUFFIX,googleapis.com,Google
   - DOMAIN-SUFFIX,gstatic.com,Google
   - DOMAIN-SUFFIX,ggpht.com,Google
-  - RULE-SET,Github,Github
+  - RULE-SET,Github,手动选择
   - RULE-SET,Steam,Steam
   - RULE-SET,Emby,Emby
   # 国际媒体
