@@ -12,8 +12,9 @@ payload:
   - DOMAIN-SUFFIX,aws.neon.tech
   # Voemp
   - DOMAIN-SUFFIX,voemp.top
-  # 天工AI
+  # 中转站
   - DOMAIN-SUFFIX,bajc-tech.com
+  - DOMAIN-SUFFIX,aiquick.info
   # LINUX DO
   - DOMAIN-SUFFIX,linux.do
   # girlgirl爱动漫
