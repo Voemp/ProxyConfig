@@ -448,7 +448,7 @@ rule-providers:
     url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/DirectRule.yaml
   TailscaleRule:
     <<: *ClassicalYaml
-    url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/TailscaleRule.yaml
+    url: https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/TailscaleRule.yaml
   EmbyRule:
     <<: *ClassicalYaml
     url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/EmbyRule.yaml
