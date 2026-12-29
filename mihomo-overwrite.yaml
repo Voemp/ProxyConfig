@@ -8,19 +8,17 @@
 mode: rule
 ipv6: true
 mixed-port: 7890
-allow-lan: true
-bind-address: 0.0.0.0
+allow-lan: false
 log-level: info
 unified-delay: true
 find-process-mode: strict
-global-client-fingerprint: chrome
 profile:
   store-selected: true
   store-fake-ip: true
 tcp-concurrent: true
 keep-alive-interval: 15
 keep-alive-idle: 15
-disable-keep-alive: true
+disable-keep-alive: false
 
 # DNS
 dns:
@@ -36,7 +34,6 @@ dns:
     - "+.lan"
     - "+.local"
     - "+.localhost"
-    - "localhost"
     # Windows 网络检测
     - "+.msftconnecttest.com"
     - "+.msftncsi.com"
@@ -44,25 +41,15 @@ dns:
     - "time.windows.com"
     - "time.apple.com"
     - "time.asia.apple.com"
-    - "time1.aliyun.com"
-    - "time2.aliyun.com"
-    - "ntp.aliyun.com"
-    - "ntp1.aliyun.com"
     - "ntp.ntsc.ac.cn"
     - "cn.ntp.org.cn"
-    - "pool.ntp.org"
     - "+.pool.ntp.org"
     # STUN
     - "+.stun.*.*"
     - "+.stun.*.*.*"
-    - "stun.l.google.com"
     - "stun1.l.google.com"
     # 腾讯
-    - "localhost.ptlogin2.qq.com"
-    - "localhost.sec.qq.com"
-    - "localhost.work.weixin.qq.com"
     - "+.qq.com"
-    - "+.weixin.qq.com"
     - "+.wechat.com"
     - "+.tencent.com"
     # 小米
@@ -72,7 +59,6 @@ dns:
     - "+.xiaomi.net"
     - "+.mi.net"
     - "+.miui.net"
-    - "market.xiaomi.com"
     # Apple 中国
     - "+.apple.com.cn"
     - "+.icloud.com.cn"
@@ -113,21 +99,14 @@ dns:
     - 223.5.5.5
     - 119.29.29.29
   nameserver-policy:
-    "geosite:cn,private":
+    "geosite:cn,private": &DomesticDoH
       - https://1.12.12.12/dns-query
       - https://223.5.5.5/dns-query
-    "geosite:geolocation-!cn":
-      - "https://1.1.1.1/dns-query#手动选择"
-      - "https://8.8.8.8/dns-query#手动选择"
   nameserver:
     - "https://1.1.1.1/dns-query#手动选择"
     - "https://8.8.8.8/dns-query#手动选择"
-  proxy-server-nameserver:
-    - https://1.12.12.12/dns-query
-    - https://223.5.5.5/dns-query
-  direct-nameserver:
-    - https://1.12.12.12/dns-query
-    - https://223.5.5.5/dns-query
+  proxy-server-nameserver: *DomesticDoH
+  direct-nameserver: *DomesticDoH
 
 # ==================== GEO ====================
 geodata-mode: true
@@ -151,7 +130,7 @@ ntp:
 # TUN
 tun:
   enable: true
-  stack: system
+  stack: mips
   auto-route: true
   strict-route: false
   auto-detect-interface: true
@@ -186,7 +165,6 @@ sniffer:
 
 # 面板
 external-controller: 127.0.0.1:9090
-secret: ""
 external-ui: "./ui"
 external-ui-name: zashboard
 external-ui-url: "https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip"
@@ -208,14 +186,6 @@ SelectALL: &SelectALL
     - DIRECT
     - REJECT
   include-all: true
-
-SelectUS: &SelectUS
-  type: url-test
-  interval: 300
-  tolerance: 50
-  url: "https://www.gstatic.com/generate_204"
-  include-all: true
-  filter: "🇺|美国|美|US|united states|america|los angeles|san jose|silicon valley"
 
 SelectMedia: &SelectMedia
   type: select
@@ -266,29 +236,28 @@ SelectAI: &SelectAI
     - 美国
   include-all: true
 
-UrlTest: &UrlTest
-  type: url-test
+HealthCheck: &HealthCheck
   interval: 300
-  tolerance: 50
   url: "https://www.gstatic.com/generate_204"
+  expected-status: '204'
   hidden: true
   include-all: true
-  disable-udp: false
+  empty-fallback: REJECT
 
-Fallback: &Fallback
-  type: fallback
-  interval: 300
+UrlTest: &UrlTest
+  <<: *HealthCheck
+  type: url-test
   tolerance: 50
-  url: "https://www.gstatic.com/generate_204"
-  hidden: true
-  include-all: true
-  disable-udp: false
+
+# 只排除独立的 AI 标签，保留 Taiwan、Taipei 等地名
+RegionTest: &RegionTest
+  <<: *UrlTest
+  exclude-filter: &AITag '(?i)(?<![a-z])ai(?![a-z])'
 
 # 代理组
 proxy-groups:
   - name: 手动选择
     <<: *SelectALL
-    include-all: true
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Proxy.png
   - name: OpenAI
     <<: *SelectAI
@@ -337,43 +306,53 @@ proxy-groups:
     <<: *SelectDirect
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png
   - name: 自动选择
-    <<: *SelectUS
+    <<: *RegionTest
+    hidden: false
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png
   - name: 香港
-    <<: *UrlTest
-    filter: "(?i)^(?!.*AI)(?=.*(🇭🇰|香港|港|HK|hongkong|hong kong)).*"
+    <<: *RegionTest
+    filter: '(?i)🇭🇰|香港|(?<!\p{L})港(?!\p{L})|hong[ -]?kong|(?<![a-z])hk(?![a-z])'
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
   - name: 台湾
-    <<: *UrlTest
-    filter: "(?i)^(?!.*AI)(?=.*(🇹🇼|台湾|台|TW|taiwan|taipei)).*"
+    <<: *RegionTest
+    filter: '(?i)🇹🇼|[台臺][湾灣北]|(?<!\p{L})[台臺](?!\p{L})|taiwan|taipei|(?<![a-z])tw(?![a-z])'
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png
   - name: 日本
-    <<: *UrlTest
-    filter: "(?i)^(?!.*AI)(?=.*(🇯🇵|日本|JP|japan|tokyo|osaka)).*"
+    <<: *RegionTest
+    filter: '(?i)🇯🇵|日本|东京|東京|大阪|(?<!\p{L})日(?!\p{L})|japan|tokyo|osaka|(?<![a-z])jp(?![a-z])'
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
   - name: 英国
-    <<: *UrlTest
-    filter: "(?i)^(?!.*AI)(?=.*(🇬🇧|英国|英|UK|united kingdom|london)).*"
+    <<: *RegionTest
+    filter: '(?i)🇬🇧|英[国國]|伦敦|倫敦|(?<!\p{L})英(?!\p{L})|united[ -]?kingdom|london|(?<![a-z])(?:uk|gb)(?![a-z])'
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_Kingdom.png
   - name: 美国
-    <<: *UrlTest
-    filter: "(?i)^(?!.*AI)(?=.*(🇺🇸|美国|美|US|united states|america|los angeles|san jose|silicon valley)).*"
+    <<: *RegionTest
+    filter: >-
+      (?ix)🇺🇸|美[国國]|洛杉[矶磯]|硅谷|纽约|紐約|(?<!\p{L})美(?!\p{L})|
+      (?<![a-z])(?:usa?|america|united[ -]?states|los[ -]?angeles|san[ -]?jose|silicon[ -]?valley|new[ -]?york)(?![a-z])
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
   - name: 狮城
-    <<: *UrlTest
-    filter: "(?i)^(?!.*AI)(?=.*(🇸🇬|新加坡|新|狮城|SG|singapore)).*"
+    <<: *RegionTest
+    filter: '(?i)🇸🇬|新加坡|[狮獅]城|(?<!\p{L})新(?!\p{L})|singapore|(?<![a-z])sg(?![a-z])'
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png
   - name: 其他
-    <<: *UrlTest
-    filter: "(?i)^(?!.*(香港|台湾|日本|新加坡|狮城|英国|美国|港|台|日|新|英|美|hk|tw|jp|sg|uk|us|AI)).*"
+    <<: *RegionTest
+    filter: >-
+      (?ix)^(?!.*(
+      🇭🇰|🇹🇼|🇯🇵|🇬🇧|🇺🇸|🇸🇬|香港|[台臺][湾灣北]|日本|东京|東京|大阪|英[国國]|伦敦|倫敦|
+      美[国國]|洛杉[矶磯]|硅谷|纽约|紐約|新加坡|[狮獅]城|(?<!\p{L})[港台臺日英美新](?!\p{L})|
+      hong[ -]?kong|taiwan|taipei|japan|tokyo|osaka|united[ -]?kingdom|london|singapore|
+      (?<![a-z])(?:hk|tw|jp|uk|gb|sg|usa?|america|united[ -]?states|los[ -]?angeles|san[ -]?jose|silicon[ -]?valley|new[ -]?york)(?![a-z])
+      )).*
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Area.png
   - name: 节流
     <<: *UrlTest
-    filter: "自建|流媒体|0.1x"
+    filter: '(?i)自建|流媒体|(?<![0-9.])0\.1x'
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/mini/x0.1.png
   - name: AI专线
-    <<: *Fallback
-    filter: "(?=.*AI)(?=.*美国).*"
+    <<: *HealthCheck
+    type: fallback
+    filter: *AITag
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/US.png
   - name: 自建
     <<: *UrlTest
@@ -386,11 +365,6 @@ proxy-groups:
 
 # 规则 Provider
 rule-anchor:
-  DomainYaml: &DomainYaml
-    behavior: domain
-    interval: 86400
-    proxy: 手动选择
-    type: http
   ClassicalYaml: &ClassicalYaml
     behavior: classical
     interval: 86400
@@ -412,7 +386,7 @@ rule-providers:
     url: https://testingcf.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Google/Google.yaml
   GlobalMedia:
     <<: *ClassicalYaml
-    url: https://testingcf.jsdelivr.net/gh/blackmatrix7/ios_rule_script/master/rule/Clash/GlobalMedia/GlobalMedia.yaml
+    url: https://testingcf.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GlobalMedia/GlobalMedia_Classical_No_Resolve.yaml
   Emby:
     <<: *ClassicalYaml
     url: https://testingcf.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Emby/Emby.yaml
@@ -452,13 +426,6 @@ rule-providers:
   EmbyRule:
     <<: *ClassicalYaml
     url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/EmbyRule.yaml
-  cn_domain:
-    type: http
-    behavior: domain
-    format: mrs
-    interval: 86400
-    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs"
-    path: ./rulesets/cn_domain.mrs
 
 # Rules
 rules:
@@ -467,23 +434,21 @@ rules:
   # Tailscale
   - RULE-SET,TailscaleRule,DIRECT
   - DOMAIN-SUFFIX,tailscale.com,手动选择
+  # 私有 / 局域网
+  - GEOSITE,private,直连
+  - GEOIP,private,直连,no-resolve
+  - RULE-SET,Lan,直连,no-resolve
   # 进程
   - PROCESS-NAME,NeteaseMusic,直连
   - PROCESS-NAME,prl_naptd,手动选择
   - PROCESS-NAME,prl_disp_service,手动选择
   - PROCESS-NAME,com.parallels.naptd,手动选择
-  # 私有 / 局域网
-  - GEOSITE,private,直连
-  - GEOIP,private,直连,no-resolve
-  - RULE-SET,Lan,直连,no-resolve
   # 自定义分流
   - DOMAIN-SUFFIX,codelife.cc,直连
   - DOMAIN-SUFFIX,imacso.com,直连
   - DOMAIN-SUFFIX,linux.do,手动选择
   - RULE-SET,DirectRule,DIRECT
   - RULE-SET,EmbyRule,Emby
-  # 云服务
-  - RULE-SET,Cloudflare,Cloudflare
   # 国内 AI
   - DOMAIN-SUFFIX,doubao.com,直连
   - DOMAIN-SUFFIX,deepseek.com,直连
@@ -493,32 +458,39 @@ rules:
   - DOMAIN-SUFFIX,ai.hybgzs.com,直连
   - DOMAIN-SUFFIX,cdk.hybgzs.com,直连
   # 国外 AI
-  - RULE-SET,OpenAI,OpenAI
+  - RULE-SET,OpenAI,OpenAI,no-resolve
+  - DOMAIN-SUFFIX,claude.com,Claude
+  - DOMAIN-SUFFIX,claudeusercontent.com,Claude
   - RULE-SET,Claude,Claude
+  - DOMAIN,aistudio.google.com,Gemini
   - RULE-SET,Gemini,Gemini
   - DOMAIN-SUFFIX,grok.com,手动选择
   - DOMAIN-SUFFIX,x.ai,手动选择
+  # 通讯与社交
+  - RULE-SET,Telegram,Telegram,no-resolve
+  - RULE-SET,Twitter,Twitter,no-resolve
+  # YouTube 优先于 Google 的关键词规则
+  - DOMAIN-SUFFIX,ytimg.com,国际媒体
+  - DOMAIN-SUFFIX,googlevideo.com,国际媒体
+  - DOMAIN,youtubei.googleapis.com,国际媒体
+  - DOMAIN,youtube.googleapis.com,国际媒体
   # Apple
   - DOMAIN-SUFFIX,apple.com.cn,直连
   - DOMAIN-SUFFIX,icloud.com.cn,直连
-  - RULE-SET,Apple,自动选择
+  - RULE-SET,Apple,Apple,no-resolve
   # 国外服务
-  - RULE-SET,Google,Google
-  - DOMAIN-SUFFIX,googleapis.com,Google
-  - DOMAIN-SUFFIX,gstatic.com,Google
+  - RULE-SET,Google,Google,no-resolve
   - DOMAIN-SUFFIX,ggpht.com,Google
   - RULE-SET,Github,手动选择
-  - RULE-SET,Steam,Steam
+  - RULE-SET,Steam,Steam,no-resolve
   - RULE-SET,Emby,Emby
-  # 国际媒体
-  - DOMAIN-SUFFIX,ytimg.com,国际媒体
-  - DOMAIN-SUFFIX,googlevideo.com,国际媒体
-  - RULE-SET,GlobalMedia,国际媒体
-  # Microsoft
-  - DOMAIN-SUFFIX,windows.net,Microsoft
   - RULE-SET,Microsoft,Microsoft
+  # 国际媒体
+  - RULE-SET,GlobalMedia,国际媒体
+  # CDN
+  - RULE-SET,Cloudflare,Cloudflare,no-resolve
   # 国内规则集
-  - RULE-SET,cn_domain,直连
+  - GEOSITE,cn,直连
   - RULE-SET,China,直连,no-resolve
   # GEO 兜底
   - GEOSITE,geolocation-!cn,手动选择
