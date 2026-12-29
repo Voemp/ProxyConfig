@@ -1,0 +1,14 @@
+# NAME: TailscaleRule
+# AUTHOR: Voemp
+# DESCRIPTION: Tailscale 直连规则
+payload:
+  # 设备域名和虚拟网段
+  - DOMAIN-SUFFIX,ts.net
+  - IP-CIDR,100.64.0.0/10,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,no-resolve
+
+  # 默认源端口，跳过 UDP 443
+  - AND,((NETWORK,UDP),(SRC-PORT,41641),(NOT,((DST-PORT,443))))
+
+  # 其他源端口仅匹配 Tailscale 域名的 STUN
+  - AND,((NETWORK,UDP),(DST-PORT,3478),(DOMAIN-SUFFIX,tailscale.com))
