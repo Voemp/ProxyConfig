@@ -11,7 +11,7 @@ mixed-port: 7890
 allow-lan: false
 log-level: info
 unified-delay: true
-find-process-mode: strict
+find-process-mode: always
 profile:
   store-selected: true
   store-fake-ip: true
@@ -130,6 +130,7 @@ ntp:
 # TUN
 tun:
   enable: true
+  device: mihomo
   stack: mips
   auto-route: true
   strict-route: false
