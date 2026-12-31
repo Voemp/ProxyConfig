@@ -7,6 +7,15 @@ payload:
   - IP-CIDR,100.64.0.0/10,no-resolve
   - IP-CIDR6,fd7a:115c:a1e0::/48,no-resolve
 
+  # 仅直连 UDP
+  - AND,((PROCESS-NAME,tailscaled.exe),(NETWORK,UDP))
+  - AND,((PROCESS-NAME,tailscale.exe),(NETWORK,UDP))
+  - AND,((PROCESS-NAME,tailscaled),(NETWORK,UDP))
+  - AND,((PROCESS-NAME,tailscale),(NETWORK,UDP))
+  - AND,((PROCESS-NAME,IPNExtension),(NETWORK,UDP))
+  - AND,((PROCESS-NAME,io.tailscale.ipn.macsys.network-extension),(NETWORK,UDP))
+  - AND,((PROCESS-NAME,io.tailscale.ipn.macos.network-extension),(NETWORK,UDP))
+
   # 默认源端口，跳过 UDP 443
   - AND,((NETWORK,UDP),(SRC-PORT,41641),(NOT,((DST-PORT,443))))
 
