@@ -1,7 +1,7 @@
 # ============================================================
 # @ConfigName        Voemp 自用 Mihomo 覆写
 # @Author            @Voemp
-# @UpdateTime        2026/12/29
+# @UpdateTime        2026/12/31
 # ============================================================
 
 # 通用配置
@@ -420,13 +420,13 @@ rule-providers:
     url: https://testingcf.jsdelivr.net/gh/Valiumlove/MultiClientProxyCore@main/rules/Mihomo/Cloudflare.yaml
   DirectRule:
     <<: *ClassicalYaml
-    url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/DirectRule.yaml
+    url: https://testingcf.jsdelivr.net/gh/Voemp/ProxyConfig@main/rule/DirectRule.yaml
   TailscaleRule:
     <<: *ClassicalYaml
-    url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/TailscaleRule.yaml
+    url: https://testingcf.jsdelivr.net/gh/Voemp/ProxyConfig@main/rule/TailscaleRule.yaml
   EmbyRule:
     <<: *ClassicalYaml
-    url: https://ghfast.top/https://raw.githubusercontent.com/Voemp/ProxyConfig/main/rule/EmbyRule.yaml
+    url: https://testingcf.jsdelivr.net/gh/Voemp/ProxyConfig@main/rule/EmbyRule.yaml
 
 # Rules
 rules:
